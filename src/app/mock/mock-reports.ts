@@ -107,6 +107,16 @@ export function buildSoftReport(
         POS: so.isPOSScreenOrder ? 'Yes' : 'No',
       };
     });
+  } else if (s.includes('low-purchased-stock') || s.includes('high-purchased-stock')) {
+    const extremes = buildPurchasedStockExtremes(
+      db,
+      purchases,
+      sales,
+      locationId,
+      s.includes('high-purchased-stock')
+    );
+    columns = extremes.columns;
+    rows = extremes.rows;
   } else if (cat.includes('purchase') || cat.includes('supplier')) {
     columns = ['Date', 'Order Number', 'Supplier', 'Location', 'Total', 'Tax', 'Paid'];
     rows = purchases.map((p: any) => ({
@@ -182,6 +192,136 @@ export function buildSoftReport(
     columns,
     rows,
     totalCount: rows.length,
+  };
+}
+
+/** Matches fullstack SoftReport PurchasedStockExtremes (+ Sold Qty for Global Sales). */
+function buildPurchasedStockExtremes(
+  db: any,
+  purchases: any[],
+  sales: any[],
+  locationId: string | undefined,
+  high: boolean
+): { columns: string[]; rows: any[] } {
+  const purchaseMap = new Map<string, any>();
+  for (const po of purchases) {
+    for (const item of po.purchaseOrderItems || []) {
+      const productId = item.productId;
+      if (!productId) continue;
+      const row =
+        purchaseMap.get(productId) ||
+        {
+          productId,
+          purchaseQty: 0,
+          purchaseAmount: 0,
+          costSum: 0,
+          lines: 0,
+        };
+      const qty = Number(item.quantity) || 0;
+      const unitPrice = Number(item.unitPrice) || 0;
+      const discount = Number(item.discount) || 0;
+      const tax = Number(item.taxValue) || 0;
+      row.purchaseQty += qty;
+      row.purchaseAmount += unitPrice * qty - discount + tax;
+      row.costSum += unitPrice * qty;
+      row.lines += 1;
+      purchaseMap.set(productId, row);
+    }
+  }
+
+  const soldMap = new Map<string, { soldQty: number; salesAmount: number }>();
+  for (const so of sales) {
+    for (const item of so.salesOrderItems || []) {
+      if (item.status == 1) continue;
+      const productId = item.productId;
+      if (!productId) continue;
+      const row = soldMap.get(productId) || { soldQty: 0, salesAmount: 0 };
+      const qty = Number(item.quantity) || 0;
+      const unitPrice = Number(item.unitPrice) || 0;
+      const discount = Number(item.discount) || 0;
+      const tax = Number(item.taxValue) || 0;
+      row.soldQty += qty;
+      row.salesAmount += unitPrice * qty - discount + tax;
+      soldMap.set(productId, row);
+    }
+  }
+
+  // Include catalog products so "low purchased" can show zero-purchase items.
+  const productIds = new Set<string>([
+    ...purchaseMap.keys(),
+    ...(db.products || []).map((p: any) => p.id),
+  ]);
+
+  const rowsAll = [...productIds].map((productId) => {
+    const product = (db.products || []).find((p: any) => p.id === productId) || {};
+    const purchased = purchaseMap.get(productId) || {
+      purchaseQty: 0,
+      purchaseAmount: 0,
+      costSum: 0,
+      lines: 0,
+    };
+    const sold = soldMap.get(productId) || { soldQty: 0, salesAmount: 0 };
+    let currentStock = 0;
+    for (const st of db.productStock || []) {
+      if (st.productId !== productId) continue;
+      if (locationId && st.locationId && st.locationId !== locationId) continue;
+      currentStock += Number(st.currentStock) || 0;
+    }
+    const avgUnitCost =
+      purchased.purchaseQty > 0
+        ? +(purchased.costSum / purchased.purchaseQty).toFixed(2)
+        : Number(product.purchasePrice) || 0;
+
+    return {
+      Product: product.name || 'N/A',
+      Code: product.code || product.barcode || '',
+      SKU: product.skuCode || '',
+      Barcode: product.barcode || '',
+      'Purchase Qty': +Number(purchased.purchaseQty).toFixed(2),
+      'Purchase Amount': +Number(purchased.purchaseAmount).toFixed(2),
+      'Avg Unit Cost': avgUnitCost,
+      'Sold Qty': +Number(sold.soldQty).toFixed(2),
+      'Sales Amount': +Number(sold.salesAmount).toFixed(2),
+      Lines: purchased.lines,
+      'Current Stock': +Number(currentStock).toFixed(2),
+      'Alert Qty': +Number(product.alertQuantity || 0).toFixed(2),
+      _purchaseQty: purchased.purchaseQty,
+      _purchaseAmount: purchased.purchaseAmount,
+    };
+  });
+
+  const ordered = high
+    ? rowsAll
+        .sort(
+          (a, b) =>
+            b._purchaseQty - a._purchaseQty || b._purchaseAmount - a._purchaseAmount
+        )
+        .slice(0, 15)
+    : rowsAll
+        .sort(
+          (a, b) =>
+            a._purchaseQty - b._purchaseQty || a._purchaseAmount - b._purchaseAmount
+        )
+        .slice(0, 15);
+
+  const rows = ordered.map(({ _purchaseQty, _purchaseAmount, ...rest }) => rest);
+
+  return {
+    columns: [
+      'Product',
+      'Code',
+      'SKU',
+      'Barcode',
+      'Purchase Qty',
+      'Purchase Amount',
+      'Avg Unit Cost',
+      'Sold Qty',
+      'Sales Amount',
+      'Lines',
+      'Current Stock',
+      'Alert Qty',
+    ],
+    rows,
   };
 }
 

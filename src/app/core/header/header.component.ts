@@ -383,8 +383,8 @@ export class HeaderComponent extends BaseComponent implements OnInit {
   openDailyReport() {
     // Sales-only summary (gross/net/txns/cash/card/avg) on POS and all other pages.
     this.dialog.open(DailyReportSummary, {
-      width: '960px',
-      maxWidth: '96vw',
+      width: '92vw',
+      maxWidth: '1400px',
       maxHeight: '96vh',
       autoFocus: false,
       data: { salesOnly: true },

@@ -123,6 +123,34 @@
   background-color: #4b5563;
 }
 
+.report-section {
+  width: 100%;
+}
+
+.report-table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.report-data-table {
+  width: max-content;
+  min-width: 100%;
+  white-space: nowrap;
+
+  th,
+  td {
+    padding: 0.45rem 0.75rem;
+    vertical-align: middle;
+  }
+
+  th {
+    position: sticky;
+    top: 0;
+    background: #f8fafc;
+    z-index: 1;
+  }
+}
+
 @media (max-width: 768px) {
   .kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -56,13 +56,6 @@
         <a class="link-primary float-end" [routerLink]="['/forgot-password']">{{'FORGOT_PASSWORD' | translate}}?</a>
       </div>
     </div>
-    @if (isDemoMode) {
-    <div class="alert alert-info mt-3 mb-0 py-2 small">
-      <strong>Demo login</strong><br />
-      Email: {{ demoEmail }}<br />
-      Password: {{ demoPassword }}
-    </div>
-    }
     <div class="col-md-12 col-12 mt-4">
       <button type="button" class="login-btn primary mb-2" matButton="filled" (click)="onLoginSubmit()">
         {{ 'LOGIN' | translate }}

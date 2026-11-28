@@ -117,156 +117,154 @@
     </div>
   </div>
 
-  <div class="row g-3">
-    <div class="col-lg-6">
-      <div class="card shadow-sm rounded-3 border-0 h-100">
-        <div class="card-header text-light fw-bold summary-header">
-          {{ "SALES_BY_CASHIER" | translate }}
-        </div>
-        <div class="card-body p-2 table-responsive">
-          @if (cashierReport?.rows?.length) {
-          <table class="table table-sm table-hover mb-0">
-            <thead>
-              <tr>
-                @for (col of cashierReport!.columns; track col) {
-                <th>{{ col }}</th>
-                }
-              </tr>
-            </thead>
-            <tbody>
-              @for (row of cashierReport!.rows; track $index) {
-              <tr>
-                @for (col of cashierReport!.columns; track col) {
-                <td>
-                  @if (isAmountColumn(col)) {
-                  {{ cellValue(row, col) | customCurrency }}
-                  } @else {
-                  {{ cellValue(row, col) }}
-                  }
-                </td>
-                }
-              </tr>
-              }
-            </tbody>
-          </table>
-          } @else {
-          <div class="p-3 text-muted">{{ "NO_DATA_FOUND" | translate }}</div>
-          }
-        </div>
+  <div class="report-section mb-3">
+    <div class="card shadow-sm rounded-3 border-0">
+      <div class="card-header text-light fw-bold summary-header">
+        {{ "SALES_BY_CASHIER" | translate }}
       </div>
-    </div>
-    <div class="col-lg-6">
-      <div class="card shadow-sm rounded-3 border-0 h-100">
-        <div class="card-header text-light fw-bold summary-header">
-          {{ "SALES_BY_WORKSTATION" | translate }}
-        </div>
-        <div class="card-body p-2 table-responsive">
-          @if (workstationReport?.rows?.length) {
-          <table class="table table-sm table-hover mb-0">
-            <thead>
-              <tr>
-                @for (col of workstationReport!.columns; track col) {
-                <th>{{ col }}</th>
-                }
-              </tr>
-            </thead>
-            <tbody>
-              @for (row of workstationReport!.rows; track $index) {
-              <tr>
-                @for (col of workstationReport!.columns; track col) {
-                <td>
-                  @if (isAmountColumn(col)) {
-                  {{ cellValue(row, col) | customCurrency }}
-                  } @else {
-                  {{ cellValue(row, col) }}
-                  }
-                </td>
-                }
-              </tr>
+      <div class="card-body p-2 table-responsive report-table-scroll">
+        @if (cashierReport?.rows?.length) {
+        <table class="table table-sm table-hover mb-0 report-data-table">
+          <thead>
+            <tr>
+              @for (col of cashierReport!.columns; track col) {
+              <th>{{ col }}</th>
               }
-            </tbody>
-          </table>
-          } @else {
-          <div class="p-3 text-muted">{{ "NO_DATA_FOUND" | translate }}</div>
-          }
-        </div>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of cashierReport!.rows; track $index) {
+            <tr>
+              @for (col of cashierReport!.columns; track col) {
+              <td>
+                @if (isAmountColumn(col)) {
+                {{ cellValue(row, col) | customCurrency }}
+                } @else {
+                {{ cellValue(row, col) }}
+                }
+              </td>
+              }
+            </tr>
+            }
+          </tbody>
+        </table>
+        } @else {
+        <div class="p-3 text-muted">{{ "NO_DATA_FOUND" | translate }}</div>
+        }
       </div>
     </div>
   </div>
 
-  <div class="row g-3 mt-1">
-    <div class="col-lg-6">
-      <div class="card shadow-sm rounded-3 border-0 h-100">
-        <div class="card-header text-light fw-bold summary-header">
-          {{ "LOW_PURCHASED_STOCK" | translate }}
-        </div>
-        <div class="card-body p-2 table-responsive">
-          @if (lowPurchasedStockReport?.rows?.length) {
-          <table class="table table-sm table-hover mb-0">
-            <thead>
-              <tr>
-                @for (col of lowPurchasedStockReport!.columns; track col) {
-                <th>{{ col }}</th>
-                }
-              </tr>
-            </thead>
-            <tbody>
-              @for (row of lowPurchasedStockReport!.rows; track $index) {
-              <tr>
-                @for (col of lowPurchasedStockReport!.columns; track col) {
-                <td>
-                  @if (isAmountColumn(col)) {
-                  {{ cellValue(row, col) | customCurrency }}
-                  } @else {
-                  {{ cellValue(row, col) }}
-                  }
-                </td>
-                }
-              </tr>
+  <div class="report-section mb-3">
+    <div class="card shadow-sm rounded-3 border-0">
+      <div class="card-header text-light fw-bold summary-header">
+        {{ "SALES_BY_WORKSTATION" | translate }}
+      </div>
+      <div class="card-body p-2 table-responsive report-table-scroll">
+        @if (workstationReport?.rows?.length) {
+        <table class="table table-sm table-hover mb-0 report-data-table">
+          <thead>
+            <tr>
+              @for (col of workstationReport!.columns; track col) {
+              <th>{{ col }}</th>
               }
-            </tbody>
-          </table>
-          } @else {
-          <div class="p-3 text-muted">{{ "NO_DATA_FOUND" | translate }}</div>
-          }
-        </div>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of workstationReport!.rows; track $index) {
+            <tr>
+              @for (col of workstationReport!.columns; track col) {
+              <td>
+                @if (isAmountColumn(col)) {
+                {{ cellValue(row, col) | customCurrency }}
+                } @else {
+                {{ cellValue(row, col) }}
+                }
+              </td>
+              }
+            </tr>
+            }
+          </tbody>
+        </table>
+        } @else {
+        <div class="p-3 text-muted">{{ "NO_DATA_FOUND" | translate }}</div>
+        }
       </div>
     </div>
-    <div class="col-lg-6">
-      <div class="card shadow-sm rounded-3 border-0 h-100">
-        <div class="card-header text-light fw-bold summary-header">
-          {{ "HIGH_PURCHASED_STOCK" | translate }}
-        </div>
-        <div class="card-body p-2 table-responsive">
-          @if (highPurchasedStockReport?.rows?.length) {
-          <table class="table table-sm table-hover mb-0">
-            <thead>
-              <tr>
-                @for (col of highPurchasedStockReport!.columns; track col) {
-                <th>{{ col }}</th>
-                }
-              </tr>
-            </thead>
-            <tbody>
-              @for (row of highPurchasedStockReport!.rows; track $index) {
-              <tr>
-                @for (col of highPurchasedStockReport!.columns; track col) {
-                <td>
-                  @if (isAmountColumn(col)) {
-                  {{ cellValue(row, col) | customCurrency }}
-                  } @else {
-                  {{ cellValue(row, col) }}
-                  }
-                </td>
-                }
-              </tr>
+  </div>
+
+  <div class="report-section mb-3">
+    <div class="card shadow-sm rounded-3 border-0">
+      <div class="card-header text-light fw-bold summary-header">
+        {{ "LOW_PURCHASED_STOCK" | translate }}
+      </div>
+      <div class="card-body p-2 table-responsive report-table-scroll">
+        @if (lowPurchasedStockReport?.rows?.length) {
+        <table class="table table-sm table-hover mb-0 report-data-table">
+          <thead>
+            <tr>
+              @for (col of lowPurchasedStockReport!.columns; track col) {
+              <th>{{ col }}</th>
               }
-            </tbody>
-          </table>
-          } @else {
-          <div class="p-3 text-muted">{{ "NO_DATA_FOUND" | translate }}</div>
-          }
-        </div>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of lowPurchasedStockReport!.rows; track $index) {
+            <tr>
+              @for (col of lowPurchasedStockReport!.columns; track col) {
+              <td>
+                @if (isAmountColumn(col)) {
+                {{ cellValue(row, col) | customCurrency }}
+                } @else {
+                {{ cellValue(row, col) }}
+                }
+              </td>
+              }
+            </tr>
+            }
+          </tbody>
+        </table>
+        } @else {
+        <div class="p-3 text-muted">{{ "NO_DATA_FOUND" | translate }}</div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="report-section mb-3">
+    <div class="card shadow-sm rounded-3 border-0">
+      <div class="card-header text-light fw-bold summary-header">
+        {{ "HIGH_PURCHASED_STOCK" | translate }}
+      </div>
+      <div class="card-body p-2 table-responsive report-table-scroll">
+        @if (highPurchasedStockReport?.rows?.length) {
+        <table class="table table-sm table-hover mb-0 report-data-table">
+          <thead>
+            <tr>
+              @for (col of highPurchasedStockReport!.columns; track col) {
+              <th>{{ col }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of highPurchasedStockReport!.rows; track $index) {
+            <tr>
+              @for (col of highPurchasedStockReport!.columns; track col) {
+              <td>
+                @if (isAmountColumn(col)) {
+                {{ cellValue(row, col) | customCurrency }}
+                } @else {
+                {{ cellValue(row, col) }}
+                }
+              </td>
+              }
+            </tr>
+            }
+          </tbody>
+        </table>
+        } @else {
+        <div class="p-3 text-muted">{{ "NO_DATA_FOUND" | translate }}</div>
+        }
       </div>
     </div>
   </div>
