@@ -1,0 +1,89 @@
+<div class="price-check-page">
+  <div class="price-check-header">
+    @if (logoImage) {
+    <img [src]="logoImage" [alt]="companyTitle" class="price-check-logo" />
+    } @else {
+    <img src="/images/meem-logo.jpg" [alt]="companyTitle" class="price-check-logo" />
+    }
+    <div>
+      <div class="price-check-brand">{{ companyTitle }}</div>
+      <div class="price-check-subtitle">{{ 'PRICE_CHECKER' | translate }}</div>
+    </div>
+  </div>
+
+  <form class="price-check-card" (submit)="$event.preventDefault(); onSearchSubmit()">
+    <label class="price-check-label" for="customerSearch">{{ 'SCAN_OR_TYPE_PRODUCT' | translate }}</label>
+    <div class="price-check-input-row">
+      <mat-icon class="scan-icon">qr_code_scanner</mat-icon>
+      <input
+        #searchInput
+        id="customerSearch"
+        class="price-check-input"
+        type="text"
+        name="searchText"
+        autocomplete="off"
+        [(ngModel)]="searchText"
+        [placeholder]="'SCAN_BARCODE_OR_TYPE_NAME' | translate"
+      />
+      <button type="submit" class="price-check-btn" matButton="filled" [disabled]="isSearching || !searchText.trim()">
+        {{ 'CHECK_PRICE' | translate }}
+      </button>
+    </div>
+    <p class="price-check-hint">{{ 'PRICE_CHECKER_HINT' | translate }}</p>
+  </form>
+
+  @if (isSearching) {
+  <div class="price-check-status">{{ 'SEARCHING' | translate }}...</div>
+  }
+
+  @if (!selectedProduct && products.length > 1) {
+  <div class="price-result-list">
+    <div class="list-title">{{ 'SELECT_A_PRODUCT' | translate }}</div>
+    @for (item of products; track $index) {
+    <button type="button" class="price-result-row" (click)="selectProduct(item)">
+      <div class="row-name">{{ item.name }}</div>
+      <div class="row-meta">
+        @if (item.hasDiscount) {
+        <span class="row-mrp">{{ item.mrp | customCurrency }}</span>
+        }
+        <span class="row-price">{{ item.salesPrice | customCurrency }}</span>
+      </div>
+    </button>
+    }
+  </div>
+  }
+
+  @if (selectedProduct) {
+  <div class="price-result">
+    @if (products.length > 1) {
+    <button type="button" class="back-link" (click)="backToResults()">{{ 'BACK' | translate }}</button>
+    }
+    @if (selectedProduct.productUrl) {
+    <img [src]="selectedProduct.productUrl" [alt]="selectedProduct.name" class="price-result-image" />
+    }
+    <div class="price-result-name">{{ selectedProduct.name }}</div>
+    @if (selectedProduct.unitName) {
+    <div class="price-result-unit">{{ selectedProduct.unitName }}</div>
+    }
+    @if (selectedProduct.hasDiscount) {
+    <div class="price-result-mrp">{{ selectedProduct.mrp | customCurrency }}</div>
+    <div class="discount-badge">
+      {{ selectedProduct.discountPercent }}% {{ 'OFF' | translate }}
+      · {{ 'YOU_SAVE' | translate }} {{ selectedProduct.discountAmount | customCurrency }}
+    </div>
+    }
+    <div class="price-result-amount">{{ selectedProduct.salesPrice | customCurrency }}</div>
+    @if (selectedProduct.barcode) {
+    <div class="price-result-barcode">{{ selectedProduct.barcode }}</div>
+    }
+  </div>
+  }
+
+  @if (notFound) {
+  <div class="price-result not-found">
+    <mat-icon>search_off</mat-icon>
+    <div class="price-result-name">{{ 'PRODUCT_NOT_FOUND' | translate }}</div>
+    <p>{{ 'TRY_SCANNING_AGAIN' | translate }}</p>
+  </div>
+  }
+</div>

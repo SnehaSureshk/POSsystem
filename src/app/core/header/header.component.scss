@@ -1,0 +1,74 @@
+.header-toolbar-actions {
+  min-height: 60px;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+.header-action-btn {
+  height: 34px !important;
+  line-height: 34px !important;
+  white-space: nowrap;
+  padding-left: 10px !important;
+  padding-right: 10px !important;
+  font-size: 13px !important;
+
+  .mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    margin-right: 4px;
+  }
+}
+
+:host ::ng-deep .navbar-nav.navbar-right {
+  float: none !important;
+  margin-left: auto;
+  line-height: normal;
+  display: flex;
+  align-items: center;
+}
+
+.location-dropdown {
+  line-height: normal !important;
+  margin: 0 !important;
+  max-width: 170px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-self: center;
+
+  label {
+    font-size: 11px;
+    margin-bottom: 0;
+    line-height: 1.1;
+  }
+
+  .header-location-select {
+    margin: 0 !important;
+    min-height: 28px;
+    height: 28px;
+  }
+}
+
+.notification-count {
+  position: absolute;
+  top: 3px;
+  right: 0px;
+  font-size: 10px;
+  z-index: 1;
+}
+
+.hidden-navbar {
+  display: none !important;
+}
+
+.label_color {
+  color: black !important;
+}
+
+//mobile view fix
+@media screen and (max-width: 600px) {
+  .label_color {
+    color: #fff !important;
+  }
+}

@@ -1,0 +1,96 @@
+<div class="weigh-page">
+  <div class="weigh-header">
+    @if (logoImage) {
+    <img [src]="logoImage" [alt]="companyTitle" class="weigh-logo" />
+    } @else {
+    <img src="/images/meem-logo.jpg" [alt]="companyTitle" class="weigh-logo" />
+    }
+    <div>
+      <div class="weigh-brand">{{ companyTitle }}</div>
+      <div class="weigh-subtitle">{{ 'WEIGHING_MACHINE' | translate }}</div>
+    </div>
+  </div>
+
+  <form class="weigh-card" (submit)="$event.preventDefault(); onSearchSubmit()">
+    <label class="weigh-label" for="weighSearch">{{ 'SCAN_WEIGHT_BARCODE' | translate }}</label>
+    <div class="weigh-input-row">
+      <mat-icon class="scan-icon">qr_code_scanner</mat-icon>
+      <input
+        #searchInput
+        id="weighSearch"
+        class="weigh-input"
+        type="text"
+        name="searchText"
+        autocomplete="off"
+        [ngModel]="searchText"
+        (ngModelChange)="onBarcodeTyped($event)"
+        (keydown.enter)="$event.preventDefault(); onSearchSubmit()"
+        [placeholder]="'SCAN_WEIGHT_BARCODE_PLACEHOLDER' | translate"
+      />
+      <button type="submit" class="weigh-btn" matButton="filled" [disabled]="isSearching || !searchText.trim()">
+        {{ 'WEIGH_PRODUCT' | translate }}
+      </button>
+    </div>
+    <p class="weigh-hint">{{ 'WEIGHING_MACHINE_HINT' | translate }}</p>
+  </form>
+
+  @if (isSearching) {
+  <div class="weigh-status">{{ 'SEARCHING' | translate }}...</div>
+  }
+
+  @if (selectedProduct) {
+  <div class="weigh-result">
+    @if (selectedProduct.productUrl) {
+    <img [src]="selectedProduct.productUrl" [alt]="selectedProduct.name" class="weigh-result-image" />
+    }
+    <div class="weigh-result-name">{{ selectedProduct.name }}</div>
+    @if (selectedProduct.unitName) {
+    <div class="weigh-result-unit">{{ selectedProduct.unitName }}</div>
+    }
+
+    <div class="weigh-meta-grid">
+      <div class="weigh-meta">
+        <div class="meta-label">{{ 'PACKED_WEIGHT' | translate }}</div>
+        <div class="meta-value">{{ selectedProduct.weightGrams | number:'1.0-0' }} g</div>
+        <div class="meta-sub">{{ selectedProduct.weightKg | number:'1.3-3' }} kg</div>
+      </div>
+      <div class="weigh-meta">
+        <div class="meta-label">{{ 'PRICE_PER_KG' | translate }}</div>
+        <div class="meta-value">{{ selectedProduct.unitPrice | customCurrency }}</div>
+        <div class="meta-sub">{{ 'FROM_PRODUCT_MASTER' | translate }}</div>
+      </div>
+    </div>
+
+    <div class="weigh-formula">
+      {{ selectedProduct.weightGrams | number:'1.0-0' }} g
+      ×
+      {{ selectedProduct.unitPrice | customCurrency }}/kg
+      =
+      {{ selectedProduct.totalPrice | customCurrency }}
+    </div>
+
+    <div class="weigh-total-label">{{ 'PRICE_FOR_THIS_ITEM' | translate }}</div>
+    <div class="weigh-result-amount">{{ selectedProduct.totalPrice | customCurrency }}</div>
+
+    @if (selectedProduct.scannedBarcode) {
+    <div class="weigh-result-barcode">{{ selectedProduct.scannedBarcode }}</div>
+    }
+  </div>
+  }
+
+  @if (invalidBarcode) {
+  <div class="weigh-result not-found">
+    <mat-icon>qr_code_2</mat-icon>
+    <div class="weigh-result-name">{{ 'INVALID_WEIGHT_BARCODE' | translate }}</div>
+    <p>{{ 'INVALID_WEIGHT_BARCODE_HINT' | translate }}</p>
+  </div>
+  }
+
+  @if (notFound) {
+  <div class="weigh-result not-found">
+    <mat-icon>search_off</mat-icon>
+    <div class="weigh-result-name">{{ 'PRODUCT_NOT_FOUND' | translate }}</div>
+    <p>{{ 'TRY_SCANNING_AGAIN' | translate }}</p>
+  </div>
+  }
+</div>

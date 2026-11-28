@@ -1,0 +1,54 @@
+<div class="pos-pay-dialog">
+  <div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+      <h2 mat-dialog-title class="mb-1">{{ 'SELECT_PAYMENT_METHOD' | translate }}</h2>
+      <div class="text-muted">
+        {{ 'GRAND_TOTAL' | translate }}:
+        <strong>{{ data.grandTotal | customCurrency }}</strong>
+      </div>
+    </div>
+    <button mat-icon-button type="button" (click)="cancel()" aria-label="Close">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <mat-dialog-content>
+    <form [formGroup]="form">
+      <div class="payment-options mb-3">
+        <button type="button" class="pay-option"
+          [class.selected]="form.value.paymentMethod === CASH"
+          (click)="selectMethod(CASH)">
+          <mat-icon>payments</mat-icon>
+          <span>{{ 'CASH' | translate }}</span>
+        </button>
+        <button type="button" class="pay-option"
+          [class.selected]="form.value.paymentMethod === CARD"
+          (click)="selectMethod(CARD)">
+          <mat-icon>credit_card</mat-icon>
+          <span>{{ 'CARD' | translate }}</span>
+        </button>
+      </div>
+
+      @if (form.get('paymentMethod')?.touched && form.get('paymentMethod')?.invalid) {
+      <div class="text-danger small mb-2">{{ 'PAYMENT_METHOD_IS_REQUIRED' | translate }}</div>
+      }
+
+      <div class="form-group mb-0">
+        <label class="form-label" for="posPayReference">{{ 'REFERENCE_NUMBER' | translate }}</label>
+        <input id="posPayReference" type="text" class="form-control" formControlName="referenceNumber"
+          placeholder="{{ 'REFERENCE_NUMBER' | translate }}" />
+      </div>
+    </form>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end" class="mt-3">
+    <button type="button" class="error me-2" matButton="filled" (click)="cancel()">
+      <mat-icon class="medium-icon fs-5 align-middle">cancel</mat-icon>
+      {{ 'CANCEL' | translate }}
+    </button>
+    <button type="button" class="success" matButton="filled" (click)="confirm()">
+      <mat-icon class="medium-icon fs-5 align-middle">save</mat-icon>
+      {{ 'PAY' | translate }}
+    </button>
+  </mat-dialog-actions>
+</div>

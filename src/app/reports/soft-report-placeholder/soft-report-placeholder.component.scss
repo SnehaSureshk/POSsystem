@@ -1,0 +1,26 @@
+.gap-3 {
+  gap: 1rem;
+}
+
+.soft-report-table {
+  .mat-mdc-header-row,
+  .mat-header-row {
+    background-color: #f3f4f6;
+  }
+
+  .mat-mdc-header-cell,
+  .mat-header-cell,
+  th.mat-mdc-header-cell,
+  th[mat-header-cell] {
+    color: #111827 !important;
+    font-weight: 600;
+    background-color: #f3f4f6;
+    border-bottom: 1px solid #d1d5db;
+  }
+
+  .mat-mdc-cell,
+  .mat-cell,
+  td.mat-mdc-cell {
+    color: #1f2937;
+  }
+}

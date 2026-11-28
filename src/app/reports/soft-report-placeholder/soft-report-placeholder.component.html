@@ -1,0 +1,108 @@
+<section class="content">
+  <div class="container-fluid">
+    <div class="row align-items-center mb-3">
+      <div class="col-md-12">
+        <span class="mb-0 page-title">{{ titleKey | translate }}</span>
+        <div class="text-muted small">{{ categoryKey | translate }}</div>
+      </div>
+    </div>
+
+    <mat-card appearance="outlined" class="mb-3">
+      <mat-card-content>
+        <p class="text-muted mb-3">{{ description }}</p>
+        <form [formGroup]="searchForm">
+          <div class="row">
+            <div class="col-lg-2 col-md-4 col-sm-12">
+              <div class="form-group">
+                <label>{{ 'BUSINESS_LOCATION' | translate }}</label>
+                <mat-select [dir]="langDir" formControlName="locationId" panelClass="mat-select-control"
+                  placeholder="{{ 'BUSINESS_LOCATION' | translate }}" class="form-control form-control-sm">
+                  @for (location of locations; track location.id) {
+                  <mat-option [value]="location.id">{{ location.name }}</mat-option>
+                  }
+                  @if (locations.length === 0) {
+                  <mat-option value="">{{ 'NO_RECORDS' | translate }}</mat-option>
+                  }
+                </mat-select>
+              </div>
+            </div>
+            <div class="col-lg-2 col-md-4 col-sm-12">
+              <div class="form-group">
+                <label for="fromDate">{{ 'FROM_DATE' | translate }}</label>
+                <input type="text" placeholder="{{ 'FROM_DATE' | translate }}" #fromDate formControlName="fromDate"
+                  (focus)="fromDatePicker.open()" [matDatepicker]="fromDatePicker"
+                  class="form-control form-control-sm" />
+                <mat-datepicker #fromDatePicker (closed)="fromDate.blur()"></mat-datepicker>
+              </div>
+            </div>
+            <div class="col-lg-2 col-md-4 col-sm-12">
+              <div class="form-group">
+                <label for="toDate">{{ 'TO_DATE' | translate }}</label>
+                <input type="text" placeholder="{{ 'TO_DATE' | translate }}" #toDate formControlName="toDate"
+                  (focus)="toDatePicker.open()" [matDatepicker]="toDatePicker"
+                  class="form-control form-control-sm" />
+                <mat-datepicker #toDatePicker (closed)="toDate.blur()"></mat-datepicker>
+              </div>
+            </div>
+            <div class="col-lg-4 col-md-12 col-sm-12 mt-4 d-flex flex-wrap">
+              <button class="primary me-1" matButton="filled" type="button" (click)="onSearch()">
+                <mat-icon class="medium-icon fs-5 align-middle">search</mat-icon>
+                <span class="d-none d-sm-inline">{{ 'SEARCH' | translate }}</span>
+              </button>
+              <button class="error me-1" matButton="filled" type="button" (click)="onClear()">
+                <mat-icon class="medium-icon fs-5 align-middle">cancel</mat-icon>
+                <span class="d-none d-sm-inline">{{ 'CLEAR' | translate }}</span>
+              </button>
+              <button class="warning me-1" matButton="filled" type="button" [matMenuTriggerFor]="exportMenu">
+                <mat-icon class="medium-icon fs-5 align-middle">download</mat-icon>
+                <span class="d-none d-sm-inline">{{ 'EXPORT' | translate }}</span>
+              </button>
+              <mat-menu #exportMenu="matMenu" class="mat-menu-control-sm">
+                <button mat-menu-item type="button" (click)="onDownloadReport('csv')">
+                  <mat-icon class="medium-icon fs-5 align-middle">table_chart</mat-icon>
+                  CSV
+                </button>
+                <button mat-menu-item type="button" (click)="onDownloadReport('xlsx')">
+                  <mat-icon class="medium-icon fs-5 align-middle">grid_on</mat-icon>
+                  Excel
+                </button>
+                <button mat-menu-item type="button" (click)="onDownloadReport('pdf')">
+                  <mat-icon class="medium-icon fs-5 align-middle">picture_as_pdf</mat-icon>
+                  PDF
+                </button>
+              </mat-menu>
+            </div>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card appearance="outlined">
+      <mat-card-content>
+        @if (loading) {
+        <div class="d-flex justify-content-center py-5">
+          <mat-spinner diameter="40"></mat-spinner>
+        </div>
+        } @else if (errorMessage) {
+        <div class="text-danger py-3">{{ errorMessage }}</div>
+        } @else if (!result || !displayedColumns.length || !result.rows.length) {
+        <div class="text-muted py-3">{{ 'NO_RECORDS' | translate }}</div>
+        } @else {
+        <div class="table-responsive soft-report-table">
+          <table mat-table [dataSource]="result.rows" class="w-100">
+            @for (column of displayedColumns; track column) {
+            <ng-container [matColumnDef]="column">
+              <th mat-header-cell *matHeaderCellDef>{{ column }}</th>
+              <td mat-cell *matCellDef="let row">{{ cellValue(row, column) }}</td>
+            </ng-container>
+            }
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+          </table>
+        </div>
+        <div class="small text-muted mt-2">{{ result.totalCount }} row(s)</div>
+        }
+      </mat-card-content>
+    </mat-card>
+  </div>
+</section>

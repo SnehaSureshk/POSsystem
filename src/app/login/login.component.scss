@@ -1,0 +1,52 @@
+.login-container {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  background:
+    radial-gradient(circle at top left, rgba(227, 30, 36, 0.08), transparent 40%),
+    radial-gradient(circle at bottom right, rgba(102, 194, 178, 0.12), transparent 42%),
+    #f7f8fa;
+}
+
+.login-form {
+  width: min(400px, 94vw);
+  display: block;
+  background-color: #fff;
+  padding: 40px 40px 36px;
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(17, 24, 39, 0.08);
+  border: 1px solid #eee;
+}
+
+.login-brand {
+  text-align: center;
+  margin-bottom: 1.75rem;
+}
+
+.login-logo {
+  display: block;
+  max-width: 220px;
+  width: 100%;
+  height: auto;
+  margin: 0 auto 0.75rem;
+  object-fit: contain;
+}
+
+.login-brand-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #e31e24;
+}
+
+.login-btn {
+  color: #fff;
+  display: block;
+  width: 100%;
+  font-size: 15px;
+  letter-spacing: 1px;
+  text-align: center;
+}

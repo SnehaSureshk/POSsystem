@@ -1,0 +1,38 @@
+<div class="pos-print-dialog">
+  <h2 mat-dialog-title class="mb-1">{{ 'SALES_ORDER_ADDED_SUCCESSFULLY' | translate }}</h2>
+
+  <mat-dialog-content>
+    <div class="summary mb-3">
+      <div class="row-line">
+        <span>{{ 'ORDER_NUMBER' | translate }}</span>
+        <strong>{{ data.salesOrder.orderNumber }}</strong>
+      </div>
+      <div class="row-line">
+        <span>{{ 'GRAND_TOTAL' | translate }}</span>
+        <strong>{{ data.salesOrder.totalAmount | customCurrency }}</strong>
+      </div>
+    </div>
+
+    <p class="text-muted mb-2">{{ 'PRINT_RECEIPT_CONFIRM' | translate }}</p>
+
+    <div class="receipt-preview">
+      <app-sales-order-invoice
+        [sendEmail]="false"
+        [autoPrint]="false"
+        [receiptLayout]="true"
+        [salesOrder]="data.salesOrder">
+      </app-sales-order-invoice>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button type="button" class="error me-2" matButton="filled" (click)="cancel()">
+      <mat-icon class="medium-icon fs-5 align-middle">cancel</mat-icon>
+      {{ 'CANCEL' | translate }}
+    </button>
+    <button type="button" class="primary" matButton="filled" (click)="print()" [disabled]="!invoiceReady">
+      <mat-icon class="medium-icon fs-5 align-middle">print</mat-icon>
+      {{ 'PRINT' | translate }}
+    </button>
+  </mat-dialog-actions>
+</div>

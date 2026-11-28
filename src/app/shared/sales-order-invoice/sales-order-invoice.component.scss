@@ -1,0 +1,177 @@
+.meem-receipt {
+  --meem-red: #e31e24;
+  --meem-teal: #66c2b2;
+  --meem-ink: #111827;
+  --meem-muted: #6b7280;
+  --meem-line: #e5e7eb;
+
+  width: 320px;
+  margin: 0 auto;
+  padding: 18px 16px 22px;
+  color: var(--meem-ink);
+  background: #fff;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  box-sizing: border-box;
+}
+
+.meem-receipt * {
+  box-sizing: border-box;
+}
+
+.meem-receipt .accent-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--meem-red), var(--meem-teal));
+  margin-bottom: 14px;
+}
+
+.meem-receipt .logo-wrap {
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.meem-receipt .logo-wrap img {
+  max-height: 64px;
+  max-width: 220px;
+  width: 100%;
+  object-fit: contain;
+}
+
+.meem-receipt .title-block {
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.meem-receipt .doc-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--meem-red);
+}
+
+.meem-receipt .doc-title-ar {
+  margin: 2px 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--meem-ink);
+}
+
+.meem-receipt .brand-name {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.meem-receipt .meta,
+.meem-receipt .footer-note {
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--meem-muted);
+}
+
+.meem-receipt .divider {
+  border: 0;
+  border-top: 1px dashed var(--meem-line);
+  margin: 12px 0;
+}
+
+.meem-receipt .info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 10px;
+  font-size: 11px;
+}
+
+.meem-receipt .info-grid .label {
+  color: var(--meem-muted);
+  display: block;
+  font-size: 10px;
+}
+
+.meem-receipt .info-grid .value {
+  font-weight: 700;
+  color: var(--meem-ink);
+}
+
+.meem-receipt table.items {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.meem-receipt table.items th {
+  text-align: left;
+  font-size: 10px;
+  color: var(--meem-muted);
+  font-weight: 700;
+  padding: 0 0 6px;
+  border-bottom: 1px solid var(--meem-line);
+}
+
+.meem-receipt table.items th.num,
+.meem-receipt table.items td.num {
+  text-align: right;
+}
+
+.meem-receipt table.items td {
+  padding: 8px 0;
+  vertical-align: top;
+  border-bottom: 1px dotted var(--meem-line);
+}
+
+.meem-receipt .item-name {
+  font-weight: 600;
+  color: var(--meem-ink);
+}
+
+.meem-receipt .totals {
+  margin-top: 4px;
+}
+
+.meem-receipt .total-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  padding: 4px 0;
+}
+
+.meem-receipt .total-row.grand {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 2px solid var(--meem-red);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--meem-red);
+}
+
+.meem-receipt .pay-pill {
+  margin-top: 10px;
+  background: #fff5f5;
+  border: 1px solid #f5c2c4;
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--meem-red);
+}
+
+.meem-receipt .thanks {
+  text-align: center;
+  margin-top: 14px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--meem-ink);
+}
+
+.meem-receipt .served {
+  text-align: center;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--meem-muted);
+}
