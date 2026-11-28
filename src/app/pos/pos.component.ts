@@ -60,7 +60,7 @@ import { ProductCategory } from '@core/domain-classes/product-category';
 import { ProductCategoryService } from '@core/services/product-category.service';
 import { CategoryDrawer } from "./category-drawer/category-drawer";
 import { BrandDrawer } from "./brand-drawer/brand-drawer";
-import { NgClass } from '@angular/common';
+import { DecimalPipe, NgClass } from '@angular/common';
 import {
   PosPaymentDialogComponent,
   PosPaymentDialogResult,
@@ -87,7 +87,8 @@ import { PosPrintDialogComponent } from './pos-print-dialog/pos-print-dialog.com
     MatButtonModule,
     CategoryDrawer,
     BrandDrawer,
-    NgClass
+    NgClass,
+    DecimalPipe,
   ],
 })
 export class PosComponent extends BaseComponent implements OnInit, AfterViewInit {
@@ -115,6 +116,11 @@ export class PosComponent extends BaseComponent implements OnInit, AfterViewInit
   categories: ProductCategory[] = [];
   selectedCategoryId: string = '';
   selectedBrandId: string = '';
+  isDetailedView = false;
+  selectedLineIndex = 0;
+  keypadBuffer = '';
+  showCustomerPanel = false;
+  amountPaid = 0;
 
   get salesOrderItemsArray(): UntypedFormArray {
     return <UntypedFormArray>this.salesOrderForm.get('salesOrderItems');
@@ -145,6 +151,7 @@ export class PosComponent extends BaseComponent implements OnInit, AfterViewInit
   }
 
   ngOnInit(): void {
+    this.isDetailedView = !!this.route.snapshot.data['detailed'];
     this.unitConversationlist = [...this.route.snapshot.data['units']];
     this.taxes = [...this.route.snapshot.data['taxs']];
     this.createSalesOrder();
@@ -157,6 +164,9 @@ export class PosComponent extends BaseComponent implements OnInit, AfterViewInit
     this.onFlatDiscountChange();
     this.getAllBarands();
     this.getAllCategories();
+    if (this.isDetailedView) {
+      this.loadQuickProducts();
+    }
   }
 
   checkPOSPermission() {
@@ -194,7 +204,7 @@ export class PosComponent extends BaseComponent implements OnInit, AfterViewInit
   }
 
   ngAfterViewInit(): void {
-    this.filterValue.nativeElement.focus();
+    this.filterValue?.nativeElement?.focus();
   }
 
   createSalesOrder() {
@@ -299,9 +309,17 @@ export class PosComponent extends BaseComponent implements OnInit, AfterViewInit
     }
 
     this.setUnitConversationForProduct(product.unitId, newIndex);
+    this.selectedLineIndex = newIndex;
     this.getAllTotal();
     this.playSound();
-    this.resetProductSearchInputs(isFromBarcodeScan);
+    if (this.isDetailedView) {
+      // Keep quick-product grid visible in detailed terminal view.
+      if (!this.filterProducts.length) {
+        this.loadQuickProducts();
+      }
+    } else {
+      this.resetProductSearchInputs(isFromBarcodeScan);
+    }
   }
 
   private resetProductSearchInputs(focusBarcode = false) {
@@ -433,19 +451,27 @@ export class PosComponent extends BaseComponent implements OnInit, AfterViewInit
   private searchProductsRequest(search: string) {
     const hasCategory = !!this.selectedCategoryId;
     const hasBrand = !!this.selectedBrandId;
-    // Empty grid by default; allow browse when category/brand is selected.
-    if (!search && !hasCategory && !hasBrand) {
+    // Standard POS: empty grid until search/category/brand. Detailed: browse catalog.
+    if (!search && !hasCategory && !hasBrand && !this.isDetailedView) {
       return of([] as Product[]);
     }
     const productResource = new ProductResourceParameter();
     productResource.productType = ProductType.VariantProduct;
     productResource.name = search;
     productResource.barcode = '';
-    productResource.pageSize = 0;
+    productResource.pageSize = this.isDetailedView && !search ? 48 : 0;
     productResource.skip = 0;
     productResource.categoryId = this.selectedCategoryId || '';
     productResource.brandId = this.selectedBrandId || '';
     return this.productService.getProductsDropdown(productResource);
+  }
+
+  loadQuickProducts() {
+    this.searchProductsRequest('').subscribe((resp: Product[]) => {
+      this.filterProducts = resp
+        ? this.clonerService.deepClone<Product[]>(resp)
+        : [];
+    });
   }
 
   private refreshProductSearch() {
@@ -574,7 +600,135 @@ export class PosComponent extends BaseComponent implements OnInit, AfterViewInit
 
   onRemoveSalesOrderItem(index: number) {
     this.salesOrderItemsArray.removeAt(index);
+    if (this.selectedLineIndex >= this.salesOrderItemsArray.length) {
+      this.selectedLineIndex = Math.max(0, this.salesOrderItemsArray.length - 1);
+    }
     this.getAllTotal();
+  }
+
+  openDetailedView() {
+    this.router.navigate(['/pos/detailed']);
+  }
+
+  openStandardView() {
+    this.router.navigate(['/pos']);
+  }
+
+  selectLine(index: number) {
+    if (index < 0 || index >= this.salesOrderItemsArray.length) {
+      return;
+    }
+    this.selectedLineIndex = index;
+    this.keypadBuffer = '';
+  }
+
+  moveSelection(delta: number) {
+    if (!this.salesOrderItemsArray.length) {
+      return;
+    }
+    const next = this.selectedLineIndex + delta;
+    this.selectLine(Math.max(0, Math.min(this.salesOrderItemsArray.length - 1, next)));
+  }
+
+  adjustSelectedQty(delta: number) {
+    const line = this.salesOrderItemsArray.at(this.selectedLineIndex);
+    if (!line) {
+      return;
+    }
+    const current = Number(line.get('quantity')?.value) || 0;
+    const next = Math.max(1, current + delta);
+    line.get('quantity')?.patchValue(next);
+    this.onQuantityChange();
+  }
+
+  voidSelectedLine() {
+    if (!this.salesOrderItemsArray.length) {
+      return;
+    }
+    this.onRemoveSalesOrderItem(this.selectedLineIndex);
+  }
+
+  clearAllLines() {
+    while (this.salesOrderItemsArray.length) {
+      this.salesOrderItemsArray.removeAt(0);
+    }
+    this.selectedLineIndex = 0;
+    this.keypadBuffer = '';
+    this.amountPaid = 0;
+    this.resetAllTotal();
+  }
+
+  padPress(key: string) {
+    if (key === '.' && this.keypadBuffer.includes('.')) {
+      return;
+    }
+    this.keypadBuffer = `${this.keypadBuffer}${key}`;
+  }
+
+  padClear() {
+    this.keypadBuffer = '';
+  }
+
+  padEnter() {
+    if (!this.keypadBuffer) {
+      return;
+    }
+    const value = Number(this.keypadBuffer);
+    if (Number.isNaN(value) || value <= 0) {
+      this.keypadBuffer = '';
+      return;
+    }
+    const line = this.salesOrderItemsArray.at(this.selectedLineIndex);
+    if (line) {
+      line.get('quantity')?.patchValue(value);
+      this.onQuantityChange();
+    }
+    this.keypadBuffer = '';
+  }
+
+  lineItemTotal(index: number): number {
+    const line = this.salesOrderItemsArray.at(index);
+    if (!line) {
+      return 0;
+    }
+    return Number(line.get('total')?.value) || 0;
+  }
+
+  amountDue(): number {
+    return Math.max(0, Number((this.grandTotal - this.amountPaid).toFixed(2)));
+  }
+
+  focusBarcodeInput() {
+    this.filterValue?.nativeElement?.focus();
+  }
+
+  toggleCustomerPanel() {
+    this.showCustomerPanel = !this.showCustomerPanel;
+  }
+
+  applyPercentDiscountFromPad() {
+    const pct = Number(this.keypadBuffer);
+    if (!this.keypadBuffer || Number.isNaN(pct) || pct < 0) {
+      this.toastrService.warning(this.translationService.getValue('PLEASE_ENTER_PROPER_DATA'));
+      return;
+    }
+    const line = this.salesOrderItemsArray.at(this.selectedLineIndex);
+    if (!line) {
+      return;
+    }
+    line.patchValue({ discountType: 'percentage', discountPercentage: pct });
+    this.onDiscountChange();
+    this.keypadBuffer = '';
+  }
+
+  applyFixedDiscountFromPad() {
+    const amount = Number(this.keypadBuffer);
+    if (!this.keypadBuffer || Number.isNaN(amount) || amount < 0) {
+      this.toastrService.warning(this.translationService.getValue('PLEASE_ENTER_PROPER_DATA'));
+      return;
+    }
+    this.salesOrderForm.get('flatDiscount')?.patchValue(amount);
+    this.keypadBuffer = '';
   }
 
   getNewSalesOrderNumber() {

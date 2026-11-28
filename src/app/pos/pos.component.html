@@ -1,6 +1,13 @@
+@if (!isDetailedView) {
 <section class="content pos-content">
   <div class="container-fluid">
     <form autocomplete="off" [formGroup]="salesOrderForm">
+      <div class="d-flex justify-content-end mb-2">
+        <button type="button" class="primary" matButton="filled" (click)="openDetailedView()">
+          <mat-icon class="medium-icon fs-5 align-middle">point_of_sale</mat-icon>
+          Detailed View
+        </button>
+      </div>
       <div class="row">
         <div class="col-sm-12 col-lg-3 mt-2">
           <mat-card appearance="outlined">
@@ -16,14 +23,11 @@
                     {{ 'BRAND' | translate }}
                   </button>
                 </div>
-                <!-- Category Drawer -->
                 @if (isCategoryOpen) {
                 <app-category-drawer [isOpen]="isCategoryOpen" [categories]="categories"
                   [selectedCategoryId]="selectedCategoryId" (select)="onCategorySelected($event)"
                   (close)="isCategoryOpen = false"></app-category-drawer>
                 }
-
-                <!-- Brand Drawer -->
                 @if (isBrandOpen) {
                 <app-brand-drawer [isOpen]="isBrandOpen" [brands]="brands" [selectedBrandId]="selectedBrandId"
                   (select)="onBrandSelected($event)" (close)="isBrandOpen = false"></app-brand-drawer>
@@ -43,7 +47,6 @@
               </div>
               <div class="d-flex flex-wrap gap-1 p-1 mt-2 product-list">
                 @for (a of filterProducts; let i = $index; track $index) {
-                <!-- <div class="col-sm-4"> -->
                 <div class="card card-pos cursor-pointer " (click)="onProductSelect(a)">
                   <div class="text-center card-text">{{ a.name }}</div>
                   <div class="card-body d-flex justify-content-center align-items-center">
@@ -53,7 +56,6 @@
                     <img src="/images/no-preview.jpg" class="product-img" alt="{{ 'PRODUCT_IMAGE' | translate }}" />
                     }
                   </div>
-                  <!-- </div> -->
                 </div>
                 }
               </div>
@@ -93,7 +95,6 @@
                       <mat-icon class="medium-icon fs-5 align-middle">add</mat-icon>
                     </button>
                   </div>
-
                   @if (salesOrderForm.get('customerId')?.touched &&
                   salesOrderForm.get('customerId')?.errors) { @if
                   (salesOrderForm.get('customerId')?.errors?.['required']) {
@@ -207,7 +208,6 @@
                                         </mat-option>
                                         }
                                       </mat-select>
-
                                       @if (salesOrderItem.get('unitId')?.touched &&
                                       salesOrderItem.get('unitId')?.errors) { @if
                                       (salesOrderItem.get('unitId')?.errors?.['required']) {
@@ -349,3 +349,146 @@
     </form>
   </div>
 </section>
+} @else {
+<section class="pos-terminal" [formGroup]="salesOrderForm">
+  <div class="terminal-toolbar">
+    <button type="button" class="terminal-chip" (click)="openStandardView()">Standard View</button>
+    <button type="button" class="terminal-chip" (click)="toggleDrawer('CATEGORY')">{{ 'CATEGORY' | translate }}</button>
+    <button type="button" class="terminal-chip" (click)="toggleDrawer('BRAND')">{{ 'BRAND' | translate }}</button>
+    <input #filterValue class="terminal-input" formControlName="filterBarCodeValue" type="text" autocomplete="off"
+      placeholder="{{ 'SCAN_BARCODE' | translate }}" />
+    <input class="terminal-input" formControlName="filterProductValue" type="text" autocomplete="off"
+      placeholder="{{ 'SEARCH_BY_NAME' | translate }}" />
+  </div>
+
+  @if (isCategoryOpen) {
+  <app-category-drawer [isOpen]="isCategoryOpen" [categories]="categories"
+    [selectedCategoryId]="selectedCategoryId" (select)="onCategorySelected($event)"
+    (close)="isCategoryOpen = false"></app-category-drawer>
+  }
+  @if (isBrandOpen) {
+  <app-brand-drawer [isOpen]="isBrandOpen" [brands]="brands" [selectedBrandId]="selectedBrandId"
+    (select)="onBrandSelected($event)" (close)="isBrandOpen = false"></app-brand-drawer>
+  }
+
+  <div class="terminal-main">
+    <div class="terminal-cart">
+      <table class="cart-table">
+        <thead>
+          <tr>
+            <th>Qty</th>
+            <th>Description</th>
+            <th>Price</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody formArrayName="salesOrderItems">
+          @for (salesOrderItem of salesOrderItemsArray.controls; track $index; let i = $index) {
+          <tr [formGroupName]="i" [class.active-line]="i === selectedLineIndex" (click)="selectLine(i)">
+            <td>{{ salesOrderItem.get('quantity')?.value }}</td>
+            <td>{{ salesOrderItem.get('productName')?.value }}</td>
+            <td>{{ salesOrderItem.get('unitPrice')?.value | number:'1.2-2' }}</td>
+            <td>{{ lineItemTotal(i) | number:'1.2-2' }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+      @if (!salesOrderItemsArray.length) {
+      <div class="cart-empty">Scan or tap a product to start</div>
+      }
+    </div>
+
+    <div class="terminal-products">
+      <div class="product-grid">
+        @for (product of filterProducts; track product.id || $index) {
+        <button type="button" class="product-tile" (click)="onProductSelect(product)">
+          {{ product.name }}
+        </button>
+        }
+      </div>
+      @if (!filterProducts.length) {
+      <div class="cart-empty">No products found</div>
+      }
+    </div>
+
+    <div class="terminal-side">
+      <button type="button" class="side-btn" (click)="focusBarcodeInput()">Search</button>
+      <button type="button" class="side-btn" (click)="applyPercentDiscountFromPad()">Disc. %</button>
+      <button type="button" class="side-btn" (click)="applyFixedDiscountFromPad()">Disc. $</button>
+      <button type="button" class="side-btn" (click)="toggleCustomerPanel()">Customers</button>
+      <button type="button" class="side-btn" (click)="clearAllLines()">Clear</button>
+      <button type="button" class="side-btn" (click)="openStandardView()">CMD</button>
+    </div>
+  </div>
+
+  @if (showCustomerPanel) {
+  <div class="terminal-customer-panel">
+    <mat-select formControlName="customerId" [dir]="langDir" class="form-control form-control-sm"
+      panelClass="mat-select-control" placeholder="{{ 'SELECT_CUSTOMER' | translate }}">
+      <input class="form-control form-control-sm" formControlName="filerCustomer" type="text" autocomplete="off"
+        placeholder="{{ 'SEARCH_OTHER_CUSTOMERS' | translate }}" />
+      <mat-divider></mat-divider>
+      @for (customer of customers; track $index) {
+      <mat-option [value]="customer.id">{{ customer.customerName }}</mat-option>
+      }
+    </mat-select>
+    <mat-select [dir]="langDir" formControlName="locationId" class="form-control form-control-sm"
+      panelClass="mat-select-control" placeholder="{{ 'BUSINESS_LOCATION' | translate }}">
+      @for (location of locations; track $index) {
+      <mat-option [value]="location.id">{{ location.name }}</mat-option>
+      }
+    </mat-select>
+  </div>
+  }
+
+  <div class="terminal-bottom">
+    <div class="action-pad">
+      <button type="button" (click)="moveSelection(-1)">Up</button>
+      <button type="button" (click)="adjustSelectedQty(-1)">Less</button>
+      <button type="button" (click)="adjustSelectedQty(1)">+</button>
+      <button type="button" (click)="padEnter()">Add</button>
+      <button type="button" (click)="moveSelection(1)">Down</button>
+      <button type="button" class="muted" disabled>Hold</button>
+      <button type="button" class="muted" disabled>Recall</button>
+      <button type="button" (click)="voidSelectedLine()">Void</button>
+      <button type="button" class="muted" disabled>Refund</button>
+      <button type="button" (click)="clearAllLines()">Clean</button>
+    </div>
+
+    <div class="totals-panel">
+      <div class="pad-display">{{ keypadBuffer || ' ' }}</div>
+      <div class="totals-box">
+        <div><span>Sub Total</span><strong>{{ totalBeforeDiscount | number:'1.2-2' }}</strong></div>
+        <div><span>Discount</span><strong>{{ totalDiscount | number:'1.2-2' }}</strong></div>
+        <div><span>Tax</span><strong>{{ totalTax | number:'1.2-2' }}</strong></div>
+      </div>
+      <div class="net-box">
+        <span>NET</span>
+        <strong>{{ grandTotal | number:'1.2-2' }}</strong>
+      </div>
+      <div class="due-box">
+        <div><span>Amount Paid</span><strong>{{ amountPaid | number:'1.2-2' }}</strong></div>
+        <div class="due"><span>Amount Due</span><strong>{{ amountDue() | number:'1.2-2' }}</strong></div>
+      </div>
+    </div>
+
+    <div class="numpad-panel">
+      <div class="numpad">
+        @for (key of ['7','8','9','4','5','6','1','2','3','0','00','.']; track key) {
+        <button type="button" (click)="padPress(key)">{{ key }}</button>
+        }
+        <button type="button" class="wide" (click)="padClear()">Cl</button>
+        <button type="button" (click)="padEnter()">*</button>
+      </div>
+      <div class="pay-actions">
+        <button type="button" class="enter-amount" (click)="padEnter()">Enter Amount</button>
+        <button type="button" class="cash" (click)="onSalesOrderSubmit()"
+          *hasClaim="['SO_ADD_SO', 'SO_UPDATE_SO', 'SO_RETURN_SO', 'POS_POS']">Cash</button>
+        <button type="button" class="other" (click)="onSalesOrderSubmit()"
+          *hasClaim="['SO_ADD_SO', 'SO_UPDATE_SO', 'SO_RETURN_SO', 'POS_POS']">Other Payments</button>
+        <button type="button" class="back" (click)="openStandardView()">Back</button>
+      </div>
+    </div>
+  </div>
+</section>
+}

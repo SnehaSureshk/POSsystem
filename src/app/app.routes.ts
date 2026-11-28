@@ -95,6 +95,19 @@ export const routes: Routes = [
             },
           },
           {
+            path: 'pos/detailed',
+            loadComponent: () => import('./pos/pos.component').then((m) => m.PosComponent),
+            data: {
+              claimType: ['POS_POS'],
+              detailed: true,
+            },
+            canActivate: [AuthGuard],
+            resolve: {
+              units: salesOrderUnitResolver,
+              taxs: salesOrderTaxResolver,
+            },
+          },
+          {
             path: 'remove-license-key',
             loadComponent: () =>
               import('./remove-license-key/remove-license-key.component').then(
